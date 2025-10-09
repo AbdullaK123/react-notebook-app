@@ -4,7 +4,9 @@ import {eq, sql} from "drizzle-orm";
 import {NewNote, UpdateNote, Note} from "@/db/schema";
 import {NoteItemProps} from "@/src/lib/types/props";
 
-export async function getNoteItemProps(notebookId: number): Promise<Omit<NoteItemProps, 'onSelectAction'>[]> {
+type NoteItemServerProps = Omit<NoteItemProps, 'onSelectAction' | 'selected' | 'isMenuOpen' | 'onMenuOpen' | 'onMenuClose' | 'menuPosition'>
+
+export async function getNoteItemProps(notebookId: number): Promise<NoteItemServerProps[]> {
     const label = `DB getNoteItemProps notebookId=${notebookId}`;
     console.time(label);
     console.log('Fetching note items for notebookId:', notebookId);
@@ -13,7 +15,10 @@ export async function getNoteItemProps(notebookId: number): Promise<Omit<NoteIte
             id: notes.id,
             notebookId: notes.notebook_id,
             title: notes.title,
-            wordCount: sql<number>`SUM(LENGTH(${notes.content}) - LENGTH(REPLACE(${notes.content}, ' ', '')) + 1)`,
+            wordCount: sql<number>`CASE 
+                WHEN LENGTH(TRIM(${notes.content})) = 0 THEN 0 
+                ELSE LENGTH(${notes.content}) - LENGTH(REPLACE(${notes.content}, ' ', '')) + 1 
+            END`,
         })
         .from(notes)
         .where(eq(notes.notebook_id, notebookId))

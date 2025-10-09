@@ -16,6 +16,31 @@ export default function EditorPage({
         notes.length > 0 ? notes[0] : null // Select first note by default
     );
 
+    // Sync displayedNote with notes prop changes (for create/delete/refresh)
+    useEffect(() => {
+        if (notes.length === 0) {
+            // No notes available
+            setDisplayedNote(null);
+        } else if (displayedNote === null) {
+            // No note selected but notes exist - select the newest note (highest ID)
+            const newestNote = notes.reduce((newest, note) => 
+                note.id > newest.id ? note : newest
+            , notes[0]);
+            setDisplayedNote(newestNote);
+        } else {
+            // Check if currently displayed note still exists
+            const currentNoteStillExists = notes.find(note => note.id === displayedNote.id);
+            if (currentNoteStillExists) {
+                // Update the displayed note with fresh data from props
+                setDisplayedNote(currentNoteStillExists);
+            } else {
+                // Current note was deleted, select first available note
+                setDisplayedNote(notes[0]);
+            }
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [notes]); // Only depend on notes array changes, displayedNote is intentionally excluded
+
     const handleNoteSelect = (noteId: number) => {
         const selectedNote = notes.find(note => note.id === noteId);
         if (selectedNote) {
@@ -37,7 +62,7 @@ export default function EditorPage({
     return (
         <div className="flex flex-col h-screen">
             <Navbar />
-            <div className="flex flex-1 overflow-hidden">
+            <div className="flex gap-2 flex-1 overflow-hidden">
                 <NoteSidebar
                     onSelectAction={handleNoteSelect}
                     notes={noteItems}

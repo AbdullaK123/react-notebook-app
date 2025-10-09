@@ -22,7 +22,7 @@ export type NotebookGridProps = {
 }
 
 export type NoteEditorProps = {
-    noteId?: number;
+    noteId: number;
     notebookId: number;
     title: string;
     content: string;
@@ -36,10 +36,14 @@ export type NoteItemProps = {
     wordCount: number;
     selected: boolean;
     onSelectAction: () => void;
+    isMenuOpen: boolean;
+    onMenuOpen: (x: number, y: number) => void;
+    onMenuClose: () => void;
+    menuPosition: { x: number; y: number } | null;
 }
 
 export type NoteSidebarProps = {
-    notes: Omit<NoteItemProps, 'onSelectAction'>[];
+    notes: Omit<NoteItemProps, 'onSelectAction' | 'selected'>[];
     onSelectAction: (noteId: number) => void;
     selectedNoteId?: number;
     notebookId: number;
@@ -72,7 +76,7 @@ export type NoteItemContextMenuProps = {
 }
 
 export type EditorPageProps = {
-    noteItems: Omit<NoteItemProps, 'onSelectAction'>[];
+    noteItems: Omit<NoteItemProps, 'onSelectAction' | 'selected'>[];
     notes: Note[];
     notebookId: number;
 }
