@@ -48,9 +48,10 @@ export async function createNotebook(formData: FormData) {
 export async function updateNotebook(id: number, formData: FormData) {
     const label = `Action updateNotebook id=${id}`;
     console.time(label);
-    console.log('[Action] updateNotebook received', { id, name: formData.get('name') });
+    console.log('[Action] updateNotebook received', { id, name: formData.get('name'), description: formData.get('description') });
     const parsed = updateNotebookSchema.safeParse({
         name: formData.get('name'),
+        description: formData.get('description'),
     })
     if (!parsed.success) {
         console.warn('[Action] updateNotebook validation failed', parsed.error.flatten().fieldErrors);
@@ -59,11 +60,16 @@ export async function updateNotebook(id: number, formData: FormData) {
             error: parsed.error.flatten().fieldErrors,
         }
     }
-    const updatedNotebook: UpdateNotebook = {
-        title: parsed.data.name,
+    const updatedNotebook: UpdateNotebook = {}
+    if (parsed.data.name !== undefined) {
+        updatedNotebook.title = parsed.data.name
+    }
+    if (parsed.data.description !== undefined) {
+        updatedNotebook.description = parsed.data.description
     }
     console.log('[Action] updateNotebook calling service.updateNotebook', { id, values: updatedNotebook });
     await notebookService.updateNotebook(id, updatedNotebook)
+    revalidatePath('/')
     revalidatePath(`/notebooks/${id}`)
     console.timeEnd(label);
     return { notebook: updatedNotebook }
@@ -93,6 +99,7 @@ export async function createNote(formData: FormData) {
     const parsed = createNoteSchema.safeParse({
         title: formData.get('title'),
         content: formData.get('content'),
+        notebook_id: formData.get('notebook_id'),
     })
     if (!parsed.success) {
         console.warn('[Action] createNote validation failed', parsed.error.flatten().fieldErrors);
@@ -104,10 +111,12 @@ export async function createNote(formData: FormData) {
     const newNote: NewNote = {
         title: parsed.data.title,
         content: parsed.data.content,
+        notebook_id: parsed.data.notebook_id,
     }
     console.log('[Action] createNote calling service.createNote', { values: newNote });
     const note = await noteService.createNote(newNote)
     revalidatePath(`/notebooks/${note.notebook_id}`)
+    revalidatePath('/')
     console.log('[Action] createNote success', { id: note.id, notebook_id: note.notebook_id });
     console.timeEnd(label);
     return { note }
@@ -116,7 +125,7 @@ export async function createNote(formData: FormData) {
 export async function updateNote(id: number, formData: FormData) {
     const label = `Action updateNote id=${id}`;
     console.time(label);
-    console.log('[Action] updateNote received', { id, title: formData.get('title') });
+    console.log('[Action] updateNote received', { id, title: formData.get('title'), content: formData.get('content') });
     const fetchedNote  = await noteService.getNoteById(id);
     if (!fetchedNote) {
         console.warn('[Action] updateNote note not found', { id });
@@ -125,9 +134,15 @@ export async function updateNote(id: number, formData: FormData) {
             error: 'Note not found',
         }
     }
+
+    const title = formData.get('title');
+    const content = formData.get('content');
+    const notebook_id = formData.get('notebook_id');
+
     const parsed = updateNoteSchema.safeParse({
-        title: formData.get('title'),
-        content: formData.get('content'),
+        title: title,
+        content: content,
+        notebook_id: notebook_id ? parseInt(notebook_id as string) : undefined,
     })
     if (!parsed.success) {
         console.warn('[Action] updateNote validation failed', parsed.error.flatten().fieldErrors);
@@ -136,13 +151,23 @@ export async function updateNote(id: number, formData: FormData) {
             error: parsed.error.flatten().fieldErrors,
         }
     }
-    const updatedNote: UpdateNote = {
-        title: parsed.data.title,
-        content: parsed.data.content,
+
+    const updatedNote: UpdateNote = {}
+    if (parsed.data.title !== undefined) {
+        updatedNote.title = parsed.data.title
     }
+    if (parsed.data.content !== undefined) {
+        updatedNote.content = parsed.data.content
+    }
+    if (parsed.data.notebook_id !== undefined) {
+        updatedNote.notebook_id = parsed.data.notebook_id
+    }
+
     console.log('[Action] updateNote calling service.updateNote', { id, values: updatedNote });
     const note: Note = await noteService.updateNote(id, updatedNote)
     await notebookService.updateNotebook(note.notebook_id!, {})
+    revalidatePath(`/notebooks/${note.notebook_id}`)
+    revalidatePath('/')
     console.timeEnd(label);
     return { note: updatedNote }
 }
@@ -163,10 +188,16 @@ export async function deleteNote(id: number) {
     await noteService.deleteNote(id)
     await notebookService.updateNotebook(notebookId!, {})
     revalidatePath(`/notebooks/${notebookId}`)
+    revalidatePath('/')
     console.log('[Action] deleteNote success', { id, notebook_id: notebookId });
     console.timeEnd(label);
 }
 
-
-
-
+export async function getNoteById(id: number) {
+    const label = `Action getNoteById id=${id}`;
+    console.time(label);
+    console.log('[Action] getNoteById calling service.getNoteById', { id });
+    const note = await noteService.getNoteById(id);
+    console.timeEnd(label);
+    return note;
+}

@@ -1,7 +1,25 @@
 import { db } from "@/db"
 import { notes } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import {eq, sql} from "drizzle-orm";
 import {NewNote, UpdateNote, Note} from "@/db/schema";
+import {NoteItemProps} from "@/src/lib/types/props";
+
+export async function getNoteItemProps(notebookId: number): Promise<Omit<NoteItemProps, 'onSelectAction'>[]> {
+    const label = `DB getNoteItemProps notebookId=${notebookId}`;
+    console.time(label);
+    console.log('Fetching note items for notebookId:', notebookId);
+    const fetchedNoteItems = await db
+        .select({
+            id: notes.id,
+            notebookId: notes.notebook_id,
+            title: notes.title,
+            wordCount: sql<number>`SUM(LENGTH(${notes.content}) - LENGTH(REPLACE(${notes.content}, ' ', '')) + 1)`,
+        })
+        .from(notes)
+        .where(eq(notes.notebook_id, notebookId))
+    console.timeEnd(label);
+    return fetchedNoteItems;
+}
 
 export async function getNotes(notebookId: number): Promise<Note[]> {
     const label = `DB getNotes notebookId=${notebookId}`;

@@ -1,5 +1,7 @@
+import {Note} from "@/db/schema";
+
 export type NavbarProps = {
-    onCreateNotebookAction: () => void;
+    onCreateNotebookAction?: () => void;
 };
 
 export type NotebookCardProps = {
@@ -21,6 +23,7 @@ export type NotebookGridProps = {
 
 export type NoteEditorProps = {
     noteId?: number;
+    notebookId: number;
     title: string;
     content: string;
     onSaveAction: (title: string, content: string) => void;
@@ -28,13 +31,18 @@ export type NoteEditorProps = {
 
 export type NoteItemProps = {
     id: number;
+    notebookId: number | null;
     title: string;
     wordCount: number;
+    selected: boolean;
     onSelectAction: () => void;
 }
 
 export type NoteSidebarProps = {
-    notes: NoteItemProps[];
+    notes: Omit<NoteItemProps, 'onSelectAction'>[];
+    onSelectAction: (noteId: number) => void;
+    selectedNoteId?: number;
+    notebookId: number;
 }
 
 export type ModalProps = {
@@ -55,10 +63,16 @@ export type DeleteNotebookDialogProps = {
     onCloseAction: () => void;
 }
 
-export type NoteSidebarContextMenuProps = {
+export type NoteItemContextMenuProps = {
     isOpen: boolean;
     x: number;
     y: number;
     notebookId: number;
     onAction: (action: string) => void;
+}
+
+export type EditorPageProps = {
+    noteItems: Omit<NoteItemProps, 'onSelectAction'>[];
+    notes: Note[];
+    notebookId: number;
 }

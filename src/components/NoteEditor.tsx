@@ -2,16 +2,24 @@
 import { NoteEditorProps } from "@/src/lib/types/props";
 import { updateNote } from "@/src/app/actions";
 import {useCallback, useEffect, useState} from "react";
+import {useRouter} from "next/navigation";
 
 export default function NoteEditor({
     noteId,
+    notebookId,
     title,
     content,
     onSaveAction,
 }: NoteEditorProps) {
 
+    const router = useRouter();
     const [isSaving, setIsSaving] = useState(false)
     const [displayedContent, setDisplayedContent] = useState(content)
+
+    // Sync content when switching notes
+    useEffect(() => {
+        setDisplayedContent(content)
+    }, [content, noteId])
 
     const handleSave = useCallback (async () => {
         if (displayedContent.trim() === content) {
@@ -22,10 +30,12 @@ export default function NoteEditor({
         const trimmedContent = displayedContent.trim();
         formData.append('content', trimmedContent);
         formData.append('title', title);
+        formData.append('notebook_id', notebookId.toString());
         await updateNote(noteId!, formData);
         onSaveAction(title, trimmedContent)
         setIsSaving(false)
-    }, [noteId, title, content, displayedContent, onSaveAction])
+        router.refresh();
+    }, [noteId, notebookId, title, content, displayedContent, onSaveAction, router])
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
