@@ -10,6 +10,7 @@ export default function EditorPage({
     notes,
     noteItems,
     notebookId,
+    notebookTitle,
 }: EditorPageProps) {
 
     const [displayedNote, setDisplayedNote] = useState<Note | null>(
@@ -68,6 +69,7 @@ export default function EditorPage({
                     notes={noteItems}
                     selectedNoteId={displayedNote?.id}
                     notebookId={notebookId}
+                    notebookTitle={notebookTitle}
                 />
 
                 <div className="flex-1 overflow-auto">

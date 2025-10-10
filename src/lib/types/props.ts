@@ -43,10 +43,11 @@ export type NoteItemProps = {
 }
 
 export type NoteSidebarProps = {
-    notes: Omit<NoteItemProps, 'onSelectAction' | 'selected'>[];
+    notes:  Omit<NoteItemProps, 'onSelectAction' | 'selected' | 'isMenuOpen' | 'onMenuOpen' | 'onMenuClose'  | 'menuPosition' >[];
     onSelectAction: (noteId: number) => void;
     selectedNoteId?: number;
     notebookId: number;
+    notebookTitle: string;
 }
 
 export type ModalProps = {
@@ -76,7 +77,8 @@ export type NoteItemContextMenuProps = {
 }
 
 export type EditorPageProps = {
-    noteItems: Omit<NoteItemProps, 'onSelectAction' | 'selected'>[];
+    noteItems: Omit<NoteItemProps, 'onSelectAction' | 'selected' | 'isMenuOpen' | 'onMenuOpen' | 'onMenuClose'  | 'menuPosition' >[];
     notes: Note[];
     notebookId: number;
+    notebookTitle: string;
 }
