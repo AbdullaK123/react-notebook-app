@@ -3,6 +3,7 @@ import { NoteEditorProps } from "@/src/lib/types/props";
 import { updateNote } from "@/src/app/actions";
 import {useCallback, useEffect, useState} from "react";
 import {useRouter} from "next/navigation";
+import RichNoteEditor from "@/src/components/RichNoteEditor";
 
 export default function NoteEditor({
     noteId,
@@ -73,13 +74,17 @@ export default function NoteEditor({
                     {error}
                 </div>
             )}
-            <textarea
-                className={`w-full h-180 p-4 border border-gray-300 rounded resize-y ${isSaving ? 'opacity-50' : ''}`}
-                name="content"
-                value={displayedContent}
-                onChange={(e) => setDisplayedContent(e.target.value)}
-                placeholder="Start writing..."
-                disabled={isSaving}
+            {/*<textarea*/}
+            {/*    className={`w-full h-180 p-4 border border-gray-300 rounded resize-y ${isSaving ? 'opacity-50' : ''}`}*/}
+            {/*    name="content"*/}
+            {/*    value={displayedContent}*/}
+            {/*    onChange={(e) => setDisplayedContent(e.target.value)}*/}
+            {/*    placeholder="Start writing..."*/}
+            {/*    disabled={isSaving}*/}
+            {/*/>*/}
+            <RichNoteEditor
+                content={content}
+                onUpdate={(newContent) => setDisplayedContent(newContent)}
             />
             <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-500">
