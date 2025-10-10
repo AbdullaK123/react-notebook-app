@@ -100,7 +100,7 @@ export default function NoteItem({
         <>
             <div
                 onClick={isEditing ? undefined : onSelectAction}
-                className={`flex flex-col gap-2 bg-white dark:bg-[#1a1a1a] rounded-lg p-4 shadow-md cursor-pointer hover:shadow-lg transition-shadow ${ selected ? 'bg-blue-100 dark:bg-[#1e1e1e]' : '' }`}
+                className={`flex flex-col gap-2 bg-white dark:bg-[#1a1a1a] rounded-lg p-4 shadow-md cursor-pointer hover:shadow-lg transition-shadow ${ selected ?  'border-r-8' : '' }`}
                 onContextMenu={(e) => {
                     e.preventDefault();
                     onMenuOpen(e.clientX, e.clientY);
