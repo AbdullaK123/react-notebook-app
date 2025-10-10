@@ -20,11 +20,17 @@ export default function NotebooksPage({ notebooks }: NotebooksPageProps) {
         <div className="flex flex-col min-h-screen">
             <Navbar onCreateNotebookAction={() => setIsCreating(true)} />
 
-            <NotebookGrid
-                notebooks={notebooks}
-                onSelectAction={(id) => router.push(`/notebooks/${id}`)}
-                onShowDeleteDialogAction={(id) => setDeletingNotebookId(id)}
-            />
+            {(notebooks && notebooks.length > 0) ? (
+                <NotebookGrid
+                    notebooks={notebooks}
+                    onSelectAction={(id) => router.push(`/notebooks/${id}`)}
+                    onShowDeleteDialogAction={(id) => setDeletingNotebookId(id)}
+                />
+            ) : (
+                <div className="flex items-center h-screen text-2xl font-light mx-auto">
+                    No notebooks yet. Create one to get started.
+                </div>
+            )}
 
             <CreateNotebookDialog
                 isOpen={isCreating}

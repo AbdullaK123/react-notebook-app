@@ -1,7 +1,7 @@
 import { db } from "@/db"
 import {notebooks, notes} from "@/db/schema";
 import {Notebook, NewNotebook, UpdateNotebook} from "@/db/schema";
-import {count, eq, max, sql, sum} from "drizzle-orm";
+import {eq} from "drizzle-orm";
 import {NotebookCardProps} from "@/src/lib/types/props";
 
 export async function getNotebookCardProps(): Promise<Omit<NotebookCardProps, 'onSelectAction' | 'onShowDeleteDialogAction'>[]> {
@@ -38,19 +38,29 @@ export async function getNotebookStats(notebookId: number) {
     console.time(label);
     console.log('[DB] Selecting notebook stats', { notebookId });
 
+    // Fetch all note content and calculate stats in JavaScript
     const result = await db
         .select({
-            totalWords: sql<number>`SUM(LENGTH(${notes.content}) - LENGTH(REPLACE(${notes.content}, ' ', '')) + 1)`,
-            noteCount: count(),
-            lastUpdated: max(notes.updated_at),
+            content: notes.content,
+            updatedAt: notes.updated_at,
         })
         .from(notes)
         .where(eq(notes.notebook_id, notebookId));
 
+    // Use html-to-text to calculate total word count
+    const { countWordsFromHtml } = await import('@/src/lib/utils/text-utils');
+    const totalWords = result.reduce((sum, note) => sum + countWordsFromHtml(note.content), 0);
+    const lastUpdated = result.length > 0 
+        ? result.reduce((latest, note) => 
+            note.updatedAt && (!latest || note.updatedAt > latest) ? note.updatedAt : latest, 
+            null as string | null
+          )
+        : null;
+
     const stats = {
-        totalWords: Number(result[0]?.totalWords ?? 0),
-        noteCount: Number(result[0]?.noteCount ?? 0),
-        lastUpdated: result[0]?.lastUpdated ?? null,
+        totalWords,
+        noteCount: result.length,
+        lastUpdated,
     };
 
     console.log('[DB] getNotebookStats result', stats);

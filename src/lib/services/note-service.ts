@@ -1,8 +1,9 @@
 import { db } from "@/db"
 import { notes } from "@/db/schema";
-import {eq, sql} from "drizzle-orm";
+import {eq} from "drizzle-orm";
 import {NewNote, UpdateNote, Note} from "@/db/schema";
 import {NoteItemProps} from "@/src/lib/types/props";
+import { countWordsFromHtml } from "@/src/lib/utils/text-utils";
 
 type NoteItemServerProps = Omit<NoteItemProps, 'onSelectAction' | 'selected' | 'isMenuOpen' | 'onMenuOpen' | 'onMenuClose' | 'menuPosition'>
 
@@ -10,20 +11,28 @@ export async function getNoteItemProps(notebookId: number): Promise<NoteItemServ
     const label = `DB getNoteItemProps notebookId=${notebookId}`;
     console.time(label);
     console.log('Fetching note items for notebookId:', notebookId);
-    const fetchedNoteItems = await db
+    
+    // Fetch all notes and calculate word counts in JavaScript
+    const fetchedNotes = await db
         .select({
             id: notes.id,
             notebookId: notes.notebook_id,
             title: notes.title,
-            wordCount: sql<number>`CASE 
-                WHEN LENGTH(TRIM(${notes.content})) = 0 THEN 0 
-                ELSE LENGTH(${notes.content}) - LENGTH(REPLACE(${notes.content}, ' ', '')) + 1 
-            END`,
+            content: notes.content,
         })
         .from(notes)
-        .where(eq(notes.notebook_id, notebookId))
+        .where(eq(notes.notebook_id, notebookId));
+    
+    // Calculate word counts using html-to-text library
+    const noteItems = fetchedNotes.map(note => ({
+        id: note.id,
+        notebookId: note.notebookId,
+        title: note.title,
+        wordCount: countWordsFromHtml(note.content),
+    }));
+    
     console.timeEnd(label);
-    return fetchedNoteItems;
+    return noteItems;
 }
 
 export async function getNotes(notebookId: number): Promise<Note[]> {

@@ -4,6 +4,7 @@ import { updateNote } from "@/src/app/actions";
 import {useCallback, useEffect, useState} from "react";
 import {useRouter} from "next/navigation";
 import RichNoteEditor from "@/src/components/RichNoteEditor";
+import { countWordsFromHtml } from "@/src/lib/utils/text-utils";
 
 export default function NoteEditor({
     noteId,
@@ -67,7 +68,7 @@ export default function NoteEditor({
 
 
     return (
-        <div className="flex flex-col gap-4 bg-white dark:bg-[#1a1a1a] rounded-lg p-6 shadow-md h-screen">
+        <div className="flex flex-1 flex-col gap-4 p-8 h-screen">
             <h1 className="text-2xl font-bold">{title}</h1>
             {error && (
                 <div className="bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-200 p-3 rounded border border-red-300 dark:border-red-700">
@@ -83,12 +84,12 @@ export default function NoteEditor({
             {/*    disabled={isSaving}*/}
             {/*/>*/}
             <RichNoteEditor
-                content={content}
+                content={displayedContent}
                 onUpdate={(newContent) => setDisplayedContent(newContent)}
             />
             <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-500">
-                    {displayedContent.split(/\s+/).filter(w => w).length} words
+                    {countWordsFromHtml(displayedContent)} words
                 </span>
                 <button
                     className="bg-blue-500 text-white px-6 py-2 rounded hover:bg-blue-600 disabled:opacity-50"
